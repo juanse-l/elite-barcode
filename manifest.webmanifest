@@ -1,0 +1,19 @@
+{
+  "name": "Elite Barcode",
+  "short_name": "Elite Barcode",
+  "description": "Catálogo local de productos con códigos de barras.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f5f7",
+  "theme_color": "#111111",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

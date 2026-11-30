@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111111">
+  <meta name="description" content="Catálogo local de productos con códigos de barras.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <title>Elite Barcode</title>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <div class="brand">ELITE <span>BARCODE</span></div>
+      <div class="subtitle">CATÁLOGO LOCAL DE PRODUCTOS</div>
+    </div>
+    <span class="offline"><i></i> OFFLINE</span>
+  </header>
+
+  <main>
+    <section class="stats">
+      <div class="stat"><strong id="totalCount">0</strong><span>Productos</span></div>
+      <div class="stat"><strong id="withBarcode">0</strong><span>Con código</span></div>
+      <div class="stat"><strong id="categoryCount">0</strong><span>Categorías</span></div>
+    </section>
+
+    <nav class="tabs" aria-label="Secciones">
+      <button class="tab active" data-view="catalog">Catálogo</button>
+      <button class="tab" data-view="add">Registrar</button>
+      <button class="tab" data-view="scan">Escanear</button>
+      <button class="tab" data-view="backup">Copias</button>
+    </nav>
+
+    <section id="catalogView" class="view">
+      <div class="section-head">
+        <div><h1>Mis productos</h1><p>Busca por nombre, marca o código.</p></div>
+        <button class="primary compact" id="newProductBtn">＋ Nuevo</button>
+      </div>
+      <input id="searchInput" class="search" type="search" placeholder="Buscar producto o código…" autocomplete="off">
+      <div id="productList" class="product-list"></div>
+      <p id="emptyState" class="empty">Todavía no tienes productos registrados. Pulsa «Registrar» para comenzar.</p>
+    </section>
+
+    <section id="addView" class="view hidden">
+      <div class="section-head"><div><h1 id="formTitle">Registrar producto</h1><p>Los códigos se guardan como texto para conservar ceros iniciales.</p></div></div>
+      <form id="productForm" class="panel">
+        <input type="hidden" id="productId">
+        <label>Código de barras
+          <div class="input-action">
+            <input id="barcode" type="text" inputmode="numeric" maxlength="50" placeholder="Escanea o escribe el código">
+            <button type="button" class="secondary" id="openScannerFromForm">Escanear</button>
+          </div>
+        </label>
+        <label>Nombre del producto *
+          <input id="name" required maxlength="150" placeholder="Ej. Camiseta deportiva">
+        </label>
+        <div class="two">
+          <label>Marca
+            <input id="brand" maxlength="100" placeholder="Marca">
+          </label>
+          <label>Categoría
+            <input id="category" maxlength="100" list="categoryOptions" placeholder="Ej. Ropa">
+            <datalist id="categoryOptions"></datalist>
+          </label>
+        </div>
+        <div class="two">
+          <label>Precio de compra
+            <input id="purchasePrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0">
+          </label>
+          <label>Precio de venta
+            <input id="salePrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0">
+          </label>
+        </div>
+        <label>Descripción
+          <textarea id="description" rows="3" maxlength="1000" placeholder="Detalles opcionales"></textarea>
+        </label>
+        <div class="form-actions">
+          <button class="primary" type="submit">Guardar producto</button>
+          <button class="secondary" type="button" id="cancelEdit">Cancelar</button>
+        </div>
+        <p id="formMessage" class="message" role="status"></p>
+      </form>
+    </section>
+
+    <section id="scanView" class="view hidden">
+      <div class="section-head"><div><h1>Escanear código</h1><p>Permite el acceso a la cámara cuando el navegador lo solicite.</p></div></div>
+      <div class="panel scanner-panel">
+        <video id="video" playsinline muted></video>
+        <div id="cameraPlaceholder" class="camera-placeholder"><span>▦</span><b>La cámara está apagada</b><small>Presiona «Iniciar cámara» para leer el código.</small></div>
+        <div class="scan-actions">
+          <button class="primary" id="startCamera">Iniciar cámara</button>
+          <button class="secondary" id="stopCamera" disabled>Detener</button>
+        </div>
+        <p id="scanStatus" class="message" role="status">Listo para escanear.</p>
+      </div>
+      <div class="panel">
+        <label>O escribe el código manualmente
+          <div class="input-action">
+            <input id="manualBarcode" type="text" inputmode="numeric" placeholder="Código de barras">
+            <button class="primary" id="findBarcode" type="button">Buscar</button>
+          </div>
+        </label>
+        <p class="hint">Si tu navegador no ofrece lectura de códigos por cámara, puedes escribir el número impreso debajo del código de barras.</p>
+      </div>
+      <div id="scanResult" class="scan-result hidden"></div>
+    </section>
+
+    <section id="backupView" class="view hidden">
+      <div class="section-head"><div><h1>Copias y transferencia</h1><p>Los datos se guardan en este dispositivo.</p></div></div>
+      <div class="panel">
+        <h2>Exportar catálogo</h2>
+        <p>Descarga una copia de todos tus productos en formato JSON. Guarda el archivo en un lugar seguro.</p>
+        <button class="primary full" id="exportBtn">Descargar copia de seguridad</button>
+      </div>
+      <div class="panel">
+        <h2>Importar catálogo</h2>
+        <p>Selecciona una copia JSON de Elite Barcode. Los productos con el mismo código se actualizarán, no se duplicarán.</p>
+        <input id="importFile" type="file" accept="application/json,.json">
+        <button class="secondary full" id="importBtn">Importar copia</button>
+        <p id="backupMessage" class="message" role="status"></p>
+      </div>
+      <div class="warning"><b>Importante:</b> borrar los datos del navegador puede eliminar el catálogo local. Exporta copias periódicamente. La importación permite transferir el catálogo entre iPhone y Android.</div>
+      <div class="panel">
+        <h2>Privacidad</h2>
+        <p>Esta versión no envía tu catálogo a un servidor. Los productos permanecen almacenados en el navegador de este dispositivo.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>ELITE BARCODE <span>·</span> Tu catálogo, bajo tu control.</footer>
+  <script src="app.js"></script>
+</body>
+</html>
